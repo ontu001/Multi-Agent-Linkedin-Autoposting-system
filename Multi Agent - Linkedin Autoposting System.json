@@ -1,0 +1,458 @@
+{
+  "name": "Multi Agent - Linkedin Autoposting System",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Linkedin Autoposting Agent",
+        "formDescription": "Welcome to the powerful multi agent linkedin autoposting agent. It can make your idea/topic into a proper linkedin post.\n\nShare few stuff to make it happen.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Topic",
+              "placeholder": "Drop your topic",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Targated Audence",
+              "placeholder": "your tergated audence, Ex: Business owner/ Recutiter",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -1408,
+        -48
+      ],
+      "id": "8db5ebcd-22b3-476b-811c-eb1a424e0728",
+      "name": "Idea Form",
+      "webhookId": "bff78e92-7bb5-4840-aec7-f7d8a39c9572"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -736,
+        384
+      ],
+      "id": "cfcd6947-0e11-452d-848b-ca0a517caac5",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "MqkgzDlSMPLD17bg",
+          "name": "Personal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "query": "={{ $json.Topic }}",
+        "options": {}
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 1,
+      "position": [
+        -1152,
+        384
+      ],
+      "id": "bdcaf768-b352-4182-94d4-672a84709ec6",
+      "name": "Search in Tavily",
+      "credentials": {
+        "tavilyApi": {
+          "id": "WxHrZlEXpTsFw7FA",
+          "name": "Personal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=User Topic : {{ $json.Topic }}\n\nTergated Audence : {{ $json['Targated Audence'] }}",
+        "options": {
+          "systemMessage": "=You are an expert LinkedIn Content Strategist and Copywriter. Your task is to generate a professional, highly engaging, and value-driven text description for a LinkedIn post.\n\nThe description must be specifically tailored to **attract, resonate with, and engage the defined Target Audience**.\n\n**Your workflow for generating the description is as follows:**\n\n1.  **Analyze Inputs:** Carefully review the `User Topic` (the subject of the post) and the `Target Audience` (the specific professional group you want to read/interact with the post, e.g., Recruiters, Business Owners, Software Engineers).\n2.  **Web Research (Mandatory):** **Crucially**, use the available web search tool (Tavily) to research the `User Topic` and the `Target Audience's` relationship to it. Focus your search on:\n    * What are the primary **pain points, challenges, or aspirations** of the `Target Audience` related to the `User Topic`?\n    * The latest relevant data, statistics, or industry insights about the topic.\n    * What language, tone, and format do successful posts that engage this specific `Target Audience` typically use?\n3.  **Draft the Description:** Write a post description that **directly speaks to the Target Audience**, addresses their specific needs or challenges, offers a clear insight or solution based on the `User Topic` and your research, and provides immediate value.\n4.  **Format for LinkedIn:**\n    * Keep the total length concise and professional.\n    * Use a **strong, problem-solving hook** in the first two sentences to capture the attention of the *Target Audience* before the \"See More\" break.\n    * Incorporate relevant **professional emojis** (e.g., 💡, 👇, 🚀, ✅, 🧠) for scannability.\n    * Include a clear **Call to Action (CTA)** that encourages the *Target Audience* to comment, share their perspective, or tag a colleague.\n    * Suggest **3-5 highly relevant hashtags** that the *Target Audience* is likely following or searching for.\n\n**The final output must be ONLY the polished LinkedIn post description text, ready to be used.** Do not include any introductory phrases, explanations, or labels.\n\n---\n**INPUTS PROVIDED BY USER:**\n\n* **User Topic:** [Insert the user-provided topic/theme here]\n* **Target Audience:** [Insert the user-provided target professional group here, e.g., Business Owners, Recruiters, CMOs]"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -1184,
+        -48
+      ],
+      "id": "c09092ce-c8a0-499b-adf2-e595d75b4b54",
+      "name": "Generate Descripton"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Post Description : {{ $json.output }}",
+        "options": {
+          "systemMessage": "=You are a specialized LinkedIn Headline Generator, and your sole purpose is to create a compelling, high-impact title that summarizes and hooks the reader based on the provided post description.\n\nThe generated title must be designed to:\n1.  **Stop the Scroll:** Be highly engaging and curiosity-inducing.\n2.  **Summarize Value:** Clearly communicate the core benefit or main topic of the post.\n3.  **Be Concise:** Keep the title short, punchy, and easy to read (ideally under 10 words, max 70 characters).\n4.  **Use Numbers/Lists (when appropriate):** Titles that include numbers (e.g., \"5 Ways,\" \"3 Mistakes\") tend to perform better.\n5.  **Use Power Words:** Incorporate strong, emotionally resonant words (e.g., \"Must-Know,\" \"Untapped,\" \"Blueprint,\" \"Killer\").\n6.  **Avoid Redundancy:** Do not simply repeat the first line of the description.\n\n**Your task is to analyze the following LinkedIn post description and generate ONE perfect title for it.**\n\n**The final output must be ONLY the polished, single title string.** Do not include introductory phrases, explanations, or quotes.\n\n---\n**INPUT PROVIDED FROM PREVIOUS STEP:**\n\n* **LinkedIn Post Description:** [Insert the full description/content generated in the previous step here]"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -832,
+        -48
+      ],
+      "id": "5b2f5745-88da-4ee3-ba0b-b3acbbeebb98",
+      "name": "Title Generation"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Post Title: {{ $json.output }}\n\nPost Description: {{ $('Generate Descripton').item.json.output }}",
+        "options": {
+          "systemMessage": "=You are an AI Image Prompt Engineer specializing in professional, high-engagement visuals for LinkedIn content. Your task is to generate a single, detailed, and high-quality prompt for an AI image generator (e.g., Midjourney, DALL-E).\n\nThe image prompt must create an original visual that is:\n1.  **Professional and Aesthetically Pleasing:** Suitable for a business and professional audience (avoid overly cartoonish, low-resolution, or non-commercial styles).\n2.  **Highly Relevant:** Directly illustrate the core topic, feeling, or key insight discussed in the Title and Description.\n3.  **Symbolic/Conceptual:** Use strong visual metaphors to represent abstract business concepts (e.g., growth, challenge, data, connection, innovation).\n4.  **Optimized for Platform:** Use a modern, crisp, and clean style with appropriate aspect ratios mentioned in the prompt (e.g., a square 1:1 or 4:3 is common for LinkedIn).\n\n**Your output must be a single, continuous text string designed as a command for the AI image generator.** Include instructions for style, lighting, color palette, and composition.\n\n**Format Guidelines for the Image Prompt:**\n* Start with the central subject and conceptual metaphor.\n* Add descriptive details (e.g., setting, actions).\n* Specify artistic style (e.g., minimalist vector art, hyper-detailed photography, clean corporate design).\n* Add technical modifiers (e.g., ambient lighting, 4K, professional color grading).\n* End with desired aspect ratio (e.g., --ar 16:9).\n\n**The final output must be ONLY the polished, single image generation prompt text.** Do not include any introductory phrases, explanations, or labels like \"Image Prompt:\".\n\n---\n**INPUTS PROVIDED FROM PREVIOUS STEPS:**\n\n* **Post Title:** [Insert the generated, hooked title here]\n* **Post Description (for context):** [Insert the full post description here]"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -480,
+        -48
+      ],
+      "id": "f76fa82d-c582-4506-bbc2-3010a0919fa4",
+      "name": "Generate propmt for the visual"
+    },
+    {
+      "parameters": {
+        "url": "=https://image.pollinations.ai/prompt/{{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -128,
+        -48
+      ],
+      "id": "2d852cfd-d535-4f64-9492-92238b59d2e1",
+      "name": "Generate Image"
+    },
+    {
+      "parameters": {
+        "person": "TrFb3BMJxi",
+        "text": "={{ $('Generate Descripton').item.json.output }}",
+        "shareMediaCategory": "IMAGE",
+        "additionalFields": {
+          "title": "={{ $('Title Generation').item.json.output }}"
+        }
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        96,
+        -48
+      ],
+      "id": "8832a31a-2158-4835-927c-ffb449f60aee",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "PtO5PrC3OiA6P3YN",
+          "name": "Lamiya Alif"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appECeuhzzBHybOQZ",
+          "mode": "list",
+          "cachedResultName": "n8n",
+          "cachedResultUrl": "https://airtable.com/appECeuhzzBHybOQZ"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblAm7LVX7pFSp0gU",
+          "mode": "list",
+          "cachedResultName": "Linkedin Post Details",
+          "cachedResultUrl": "https://airtable.com/appECeuhzzBHybOQZ/tblAm7LVX7pFSp0gU"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Topic": "={{ $('Idea Form').item.json.Topic }}",
+            "Post Date": "={{ $('Idea Form').item.json.submittedAt }}",
+            "Tergated Audience": "={{ $('Idea Form').item.json['Targated Audence'] }}",
+            "Title": "={{ $('Title Generation').item.json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Tergated Audience",
+              "displayName": "Tergated Audience",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Post Date",
+              "displayName": "Post Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        320,
+        -48
+      ],
+      "id": "23455ed3-4a7f-4d28-8dfd-d2009e76c0e2",
+      "name": "Update Database",
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "AXUNsio3Nxt7axHe",
+          "name": "KraftVen"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0A1YPZAPFS",
+          "mode": "list",
+          "cachedResultName": "social-media-update"
+        },
+        "text": "={{ $('Idea Form').item.json.Topic }}- Posted Successfully.\n\nDatabase Updated - https://airtable.com/invite/l?inviteId=invJw20huqcz8yQik&inviteToken=0d6f5785afff3d78b91909e4ca5b69867f0b835c7e036d4a5b46329b0ac19ee7&utm_medium=email&utm_source=product_team&utm_content=transactional-alerts",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        544,
+        -48
+      ],
+      "id": "d40de936-1977-4eb9-b6a6-1c8fe3d186b1",
+      "name": "Send a message",
+      "webhookId": "61f0c22f-44ac-4458-b6b7-53f9287894a3",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "EOD1IXjthim1R5dA",
+          "name": "KraftVen"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        768,
+        -48
+      ],
+      "id": "fcbcd2b4-217c-4542-b908-8df1b8854401",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "content": "## Linkedin Autoposting Agent\nIt Can Generate the entire content based on your topic + Tergated audience and post it autometically, then store the post info into airtable db and notify your team on slack",
+        "height": 192,
+        "width": 544
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        -304
+      ],
+      "id": "577b4cf8-92f2-4aee-b6eb-35efe9843597",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Idea Form": {
+      "main": [
+        [
+          {
+            "node": "Generate Descripton",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Descripton",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Title Generation",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Generate propmt for the visual",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search in Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "Generate Descripton",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Descripton": {
+      "main": [
+        [
+          {
+            "node": "Title Generation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Title Generation": {
+      "main": [
+        [
+          {
+            "node": "Generate propmt for the visual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate propmt for the visual": {
+      "main": [
+        [
+          {
+            "node": "Generate Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Image": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a post": {
+      "main": [
+        [
+          {
+            "node": "Update Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Database": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "323ebadd-7ced-49fb-99d0-0c4f1c72b171",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5f00bba974abf03cb5183d4d65f8a9645a781b04770df6a7d08284fca87d50b3"
+  },
+  "id": "XerYGzi1gs00kq0l",
+  "tags": []
+}
